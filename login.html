@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Login</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="card">
+    <h1>User Login</h1>
+    <p class="subtitle">Enter your access key to open the dashboard.</p>
+
+    <label for="key">Access Key</label>
+    <input id="key" type="text" placeholder="Enter access key" />
+
+    <button id="loginBtn">Login</button>
+    <div id="msg"></div>
+
+    <a class="link" href="/">← Back to home</a>
+  </div>
+
+<script>
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const key = document.getElementById('key').value.trim();
+  const msg = document.getElementById('msg');
+  msg.innerHTML = '';
+  if (!key) { msg.innerHTML = '<div class="error">Enter an access key</div>'; return; }
+
+  try {
+    const res = await fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ key })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Login failed');
+    window.location.href = '/dashboard';
+  } catch (err) {
+    msg.innerHTML = `<div class="error">${err.message}</div>`;
+  }
+});
+</script>
+</body>
+</html>

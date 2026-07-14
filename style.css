@@ -1,0 +1,60 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  background: #ECE5DD;
+  color: #111;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.card {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  padding: 32px;
+  width: 100%;
+  max-width: 420px;
+}
+.card.wide { max-width: 720px; }
+h1 { color: #075E54; font-size: 22px; margin-bottom: 4px; }
+p.subtitle { color: #667781; margin-bottom: 24px; font-size: 14px; }
+label { display: block; font-size: 13px; margin: 14px 0 6px; color: #3B4A54; }
+input, textarea, select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #D1D7DB;
+  border-radius: 8px;
+  font-size: 14px;
+}
+textarea { resize: vertical; min-height: 80px; }
+button {
+  margin-top: 20px;
+  width: 100%;
+  padding: 12px;
+  background: #25D366;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:hover { background: #1DA851; }
+button.secondary { background: #075E54; }
+.error { color: #D32F2F; font-size: 13px; margin-top: 10px; }
+.success { color: #1B873F; font-size: 13px; margin-top: 10px; }
+.link { display: block; text-align: center; margin-top: 16px; font-size: 13px; color: #075E54; text-decoration: none; }
+.pair-code { font-size: 28px; letter-spacing: 4px; text-align: center; margin: 16px 0; font-weight: 700; color: #075E54; }
+.status-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
+.status-dot.on { background: #25D366; }
+.status-dot.off { background: #D32F2F; }
+table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; }
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+.tabs button { margin-top: 0; width: auto; padding: 8px 16px; background: #eee; color: #111; }
+.tabs button.active { background: #075E54; color: #fff; }
+.hidden { display: none !important; }
+.msg-history { max-height: 200px; overflow-y: auto; margin-top: 16px; border: 1px solid #eee; border-radius: 8px; padding: 8px; }
+.msg-item { padding: 6px 0; border-bottom: 1px solid #f2f2f2; font-size: 13px; }

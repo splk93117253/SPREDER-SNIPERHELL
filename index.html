@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>WhatsApp Bot</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="card">
+    <h1>Connect WhatsApp</h1>
+    <p class="subtitle">Enter your number with country code to generate a pairing code.</p>
+
+    <label for="phone">Phone Number</label>
+    <input id="phone" type="text" placeholder="e.g. 911234567890" />
+
+    <button id="connectBtn">Generate Pair Code</button>
+
+    <div id="pairSection" class="hidden">
+      <div class="pair-code" id="pairCode"></div>
+      <p class="subtitle" style="text-align:center;">Enter this code in WhatsApp &gt; Linked Devices &gt; Link with phone number</p>
+      <button id="verifyBtn" class="secondary">Verify Connection</button>
+    </div>
+
+    <div id="msg"></div>
+
+    <a class="link" href="/login">Have an access key? Login →</a>
+    <a class="link" href="/admin">Admin Panel</a>
+  </div>
+
+<script>
+const msg = document.getElementById('msg');
+
+document.getElementById('connectBtn').addEventListener('click', async () => {
+  const phone = document.getElementById('phone').value.trim();
+  msg.innerHTML = '';
+  if (!phone) { msg.innerHTML = '<div class="error">Enter a phone number</div>'; return; }
+
+  try {
+    const res = await fetch('/api/connect', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to connect');
+
+    document.getElementById('pairCode').textContent = data.pairCode;
+    document.getElementById('pairSection').classList.remove('hidden');
+  } catch (err) {
+    msg.innerHTML = `<div class="error">${err.message}</div>`;
+  }
+});
+
+document.getElementById('verifyBtn').addEventListener('click', async () => {
+  const res = await fetch('/api/verify', { method: 'POST' });
+  const data = await res.json();
+  msg.innerHTML = data.connected
+    ? '<div class="success">Connected successfully!</div>'
+    : '<div class="error">Not connected yet. Scan/enter the code in WhatsApp first.</div>';
+});
+</script>
+</body>
+</html>

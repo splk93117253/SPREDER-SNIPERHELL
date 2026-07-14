@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: whatsapp-bot-website
+    env: docker
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    envVars:
+      - key: PORT
+        value: 3000
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ADMIN_PIN
+        sync: false
+    disk:
+      name: whatsapp-data
+      mountPath: /app/data
+      sizeGB: 1

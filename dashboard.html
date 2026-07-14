@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="card wide">
+    <h1>Dashboard</h1>
+    <p class="subtitle"><span id="statusDot" class="status-dot off"></span><span id="statusText">Checking status...</span></p>
+
+    <label for="number">Recipient Number</label>
+    <input id="number" type="text" placeholder="e.g. 911234567890" />
+
+    <label for="message">Message</label>
+    <textarea id="message" placeholder="Type your message..."></textarea>
+
+    <button id="sendBtn">Send Message</button>
+    <div id="msg"></div>
+
+    <h1 style="margin-top:28px; font-size:16px;">Recent Messages</h1>
+    <div class="msg-history" id="history"></div>
+
+    <a class="link" href="#" id="logoutLink">Logout</a>
+  </div>
+
+<script>
+async function loadStatus() {
+  const res = await fetch('/api/status');
+  const data = await res.json();
+  document.getElementById('statusDot').className = 'status-dot ' + (data.connected ? 'on' : 'off');
+  document.getElementById('statusText').textContent = data.connected ? 'Bot Connected' : 'Bot Disconnected';
+}
+
+async function loadHistory() {
+  const res = await fetch('/api/messages');
+  if (!res.ok) return;
+  const data = await res.json();
+  const history = document.getElementById('history');
+  history.innerHTML = '';
+  Object.values(data).slice(-20).reverse().forEach(m => {
+    const div = document.createElement('div');
+    div.className = 'msg-item';
+    div.textContent = `[${new Date(m.timestamp).toLocaleString()}] ${m.direction === 'incoming' ? 'From ' + m.from : 'To ' + m.to}: ${m.message}`;
+    history.appendChild(div);
+  });
+}
+
+document.getElementById('sendBtn').addEventListener('click', async () => {
+  const number = document.getElementById('number').value.trim();
+  const message = document.getElementById('message').value.trim();
+  const msg = document.getElementById('msg');
+  msg.innerHTML = '';
+  if (!number || !message) { msg.innerHTML = '<div class="error">Enter number and message</div>'; return; }
+
+  try {
+    const res = await fetch('/api/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ number, message })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Send failed');
+    msg.innerHTML = '<div class="success">Message sent!</div>';
+    document.getElementById('message').value = '';
+    loadHistory();
+  } catch (err) {
+    msg.innerHTML = `<div class="error">${err.message}</div>`;
+  }
+});
+
+document.getElementById('logoutLink').addEventListener('click', async (e) => {
+  e.preventDefault();
+  await fetch('/api/logout', { method: 'POST' });
+  window.location.href = '/login';
+});
+
+loadStatus();
+loadHistory();
+setInterval(loadStatus, 5000);
+</script>
+</body>
+</html>

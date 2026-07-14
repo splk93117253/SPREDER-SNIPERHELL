@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Panel</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="card" id="pinCard">
+    <h1>Admin Login</h1>
+    <p class="subtitle">Enter the admin PIN to continue.</p>
+    <label for="pin">PIN</label>
+    <input id="pin" type="password" placeholder="••••••" />
+    <button id="pinBtn">Unlock</button>
+    <div id="pinMsg"></div>
+    <a class="link" href="/">← Back to home</a>
+  </div>
+
+  <div class="card wide hidden" id="adminCard">
+    <h1>Admin Dashboard</h1>
+
+    <div class="tabs">
+      <button class="active" data-tab="keys">Keys</button>
+      <button data-tab="users">Users</button>
+      <button data-tab="status">Bot Status</button>
+    </div>
+
+    <div id="tab-keys">
+      <label for="days">Generate Key - Expiry (days)</label>
+      <select id="days">
+        <option value="1">1 day</option>
+        <option value="7">7 days</option>
+        <option value="30">30 days</option>
+        <option value="90">90 days</option>
+      </select>
+      <button id="genKeyBtn">Generate Key</button>
+      <div id="keyMsg"></div>
+      <table id="keysTable">
+        <thead><tr><th>Key</th><th>Expiry</th><th>Active</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div id="tab-users" class="hidden">
+      <table id="usersTable">
+        <thead><tr><th>Phone</th><th>Connected</th><th>Last Active</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+
+    <div id="tab-status" class="hidden">
+      <p><span id="statusDot" class="status-dot off"></span><span id="statusText">Checking...</span></p>
+    </div>
+  </div>
+
+<script>
+const pinMsg = document.getElementById('pinMsg');
+
+document.getElementById('pinBtn').addEventListener('click', async () => {
+  const pin = document.getElementById('pin').value.trim();
+  pinMsg.innerHTML = '';
+  try {
+    const res = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Login failed');
+    document.getElementById('pinCard').classList.add('hidden');
+    document.getElementById('adminCard').classList.remove('hidden');
+    loadKeys(); loadUsers(); loadStatus();
+  } catch (err) {
+    pinMsg.innerHTML = `<div class="error">${err.message}</div>`;
+  }
+});
+
+// Tabs
+document.querySelectorAll('.tabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    ['keys', 'users', 'status'].forEach(t => {
+      document.getElementById('tab-' + t).classList.toggle('hidden', t !== btn.dataset.tab);
+    });
+  });
+});
+
+async function loadKeys() {
+  const res = await fetch('/api/admin/keys');
+  const keys = await res.json();
+  const tbody = document.querySelector('#keysTable tbody');
+  tbody.innerHTML = '';
+  Object.entries(keys).forEach(([key, info]) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${key}</td><td>${new Date(info.expiry).toLocaleDateString()}</td><td>${info.active ? 'Yes' : 'No'}</td>
+      <td><button data-key="${key}" class="delKeyBtn secondary" style="margin:0;padding:4px 10px;">Delete</button></td>`;
+    tbody.appendChild(tr);
+  });
+  document.querySelectorAll('.delKeyBtn').forEach(b => b.addEventListener('click', async () => {
+    await fetch('/api/admin/delete-key/' + b.dataset.key, { method: 'POST' });
+    loadKeys();
+  }));
+}
+
+async function loadUsers() {
+  const res = await fetch('/api/admin/users');
+  const users = await res.json();
+  const tbody = document.querySelector('#usersTable tbody');
+  tbody.innerHTML = '';
+  Object.entries(users).forEach(([phone, info]) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${phone}</td><td>${info.connected ? 'Yes' : 'No'}</td><td>${new Date(info.lastActive).toLocaleString()}</td>
+      <td><button data-phone="${phone}" class="delUserBtn secondary" style="margin:0;padding:4px 10px;">Remove</button></td>`;
+    tbody.appendChild(tr);
+  });
+  document.querySelectorAll('.delUserBtn').forEach(b => b.addEventListener('click', async () => {
+    await fetch('/api/admin/remove-user/' + encodeURIComponent(b.dataset.phone), { method: 'POST' });
+    loadUsers();
+  }));
+}
+
+async function loadStatus() {
+  const res = await fetch('/api/status');
+  const data = await res.json();
+  document.getElementById('statusDot').className = 'status-dot ' + (data.connected ? 'on' : 'off');
+  document.getElementById('statusText').textContent = data.connected ? 'Connected' : 'Disconnected';
+}
+
+document.getElementById('genKeyBtn').addEventListener('click', async () => {
+  const days = document.getElementById('days').value;
+  const res = await fetch('/api/admin/generate-key', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ days })
+  });
+  const data = await res.json();
+  document.getElementById('keyMsg').innerHTML = `<div class="success">Generated key: ${data.key}</div>`;
+  loadKeys();
+});
+</script>
+</body>
+</html>
